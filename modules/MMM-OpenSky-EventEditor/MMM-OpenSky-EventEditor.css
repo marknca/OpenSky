@@ -217,6 +217,7 @@
   padding: 14px 16px;
   border: 2px solid #e8e8e8;
   border-radius: 12px;
+  font-family: inherit; /* Keep the base theme's emoji fallback in event titles and notes. */
   font-size: 16px;
   color: #333;
   background: white;
@@ -234,7 +235,6 @@
 .form-textarea {
   resize: vertical;
   min-height: 100px;
-  font-family: inherit;
 }
 
 /* Date and time inputs */

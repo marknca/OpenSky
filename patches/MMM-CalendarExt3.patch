@@ -1,12 +1,23 @@
-# OpenSky patch for MMM-CalendarExt3 (MIT, MMRIZE): redraw as soon as events change; mark the month being viewed
-# (.focusMonth); a little space above the first event. Applied by tools/dev-setup.sh / the installer.
+# OpenSky patch for pinned MMM-CalendarExt3 (MIT, MMRIZE): prompt event redraws, focusMonth styling,
+# event spacing, and daysInView: 1 for a true single-day grid. Applied by tools/link-mm.sh.
 diff --git a/MMM-CalendarExt3.css b/MMM-CalendarExt3.css
-index 9dca19a..831f2d8 100644
 --- a/MMM-CalendarExt3.css
 +++ b/MMM-CalendarExt3.css
-@@ -71,12 +71,16 @@ selector-pseudo-class-no-unknown, keyframes-name-pattern,
+@@ -44,9 +44,9 @@
+
+ .CX3 .weekGrid {
+   display: grid;
+   width: 100%;
+-  grid-template-columns: repeat(7, [cell-start] 1fr [cell-end]);
++  grid-template-columns: repeat(var(--daysinview, 7), [cell-start] 1fr [cell-end]);
+   grid-auto-columns: 0fr;
  }
- 
+
+ .CX3 .weekGridRow {
+@@ -70,14 +70,18 @@
+   left: 0;
+ }
+
  .CX3 .eventContainer {
 -  z-index: 20;
 +  z-index: 20;                 /* events layer above cells so events are visible */
@@ -21,14 +32,25 @@ index 9dca19a..831f2d8 100644
 +  box-sizing: border-box;
 +  height: calc(var(--eventheight) * var(--maxeventlines) - 16px);
  }
- 
+
  .CX3 .cell {
+   border: 1px solid var(--celllinecolor);
 diff --git a/MMM-CalendarExt3.js b/MMM-CalendarExt3.js
-index c069eea..d88f2cd 100644
 --- a/MMM-CalendarExt3.js
 +++ b/MMM-CalendarExt3.js
-@@ -328,7 +328,16 @@ Module.register("MMM-CalendarExt3", {
- 
+@@ -18,8 +18,9 @@
+     mode: "week", // or 'month', 'day'
+     weekIndex: -1, // Which week from this week starts in a view. Ignored on mode 'month'
+     dayIndex: -1,
+     weeksInView: 3, //  How many weeks will be displayed. Ignored on mode 'month'
++    daysInView: null, // OpenSky: 1 gives a single-day grid; null keeps upstream rolling weeks.
+     instanceId: null,
+     firstDayOfWeek: null, // 0: Sunday, 1: Monday
+     minimalDaysOfNewYear: null, // When the first week of new year starts in your country.
+     weekends: [], // or [0, 6]. 0: Sunday, 6: Saturday
+@@ -327,9 +328,18 @@
+     }
+
      if (notification === this.notifications.eventNotification) {
        let convertedPayload = this.notifications.eventPayload(payload)
 -      this.eventPool.set(sender.identifier, JSON.parse(JSON.stringify(convertedPayload)))
@@ -43,9 +65,22 @@ index c069eea..d88f2cd 100644
 +        this._eventRedrawTimer = setTimeout(() => this.updateAnimate(), 300)
 +      }
      }
- 
+
      if (notification === "MODULE_DOM_CREATED") {
-@@ -456,6 +465,12 @@ Module.register("MMM-CalendarExt3", {
+       this._domReady()
+@@ -446,8 +456,10 @@
+     dom.style.setProperty("--eventheight", options.eventHeight)
+     dom.style.setProperty("--displayEndTime", (options.displayEndTime) ? "inherit" : "none")
+     dom.style.setProperty("--displayWeatherTemp", (options.displayWeatherTemp) ? "inline-block" : "none")
+     dom.dataset.mode = options.mode
++    const daysPerRow = (options.mode === "day" && options.daysInView === 1) ? 1 : 7
++    dom.style.setProperty("--daysinview", daysPerRow)
+
+     const makeCellDom = (d) => {
+       let tm = new Date(d.valueOf())
+       let cell = document.createElement("div")
+@@ -455,8 +467,14 @@
+       if (isPastDay(tm)) cell.classList.add("past")
        if (isToday(tm)) cell.classList.add("today")
        if (isFutureDay(tm)) cell.classList.add("future")
        if (isThisMonth(tm)) cell.classList.add("thisMonth")
@@ -58,21 +93,57 @@ index c069eea..d88f2cd 100644
        if (isThisYear(tm)) cell.classList.add("thisYear")
        cell.classList.add(
          `year_${tm.getFullYear()}`,
-@@ -611,7 +626,7 @@ Module.register("MMM-CalendarExt3", {
- 
-         let ecDom = document.createElement("div")
-         ecDom.classList.add("eventContainer", "weekGrid", "weekGridRow")
--
-+        
+         `month_${tm.getMonth() + 1}`,
+@@ -527,9 +545,9 @@
+       switch (options.mode) {
+         case "day":
+           boc = new Date(moment.getFullYear(), moment.getMonth(), moment.getDate())
+           eoc = new Date(boc.valueOf())
+-          eoc.setDate(boc.getDate() + 7 * options.weeksInView)
++          eoc.setDate(boc.getDate() + (daysPerRow === 1 ? 1 : 7 * options.weeksInView))
+           eoc.setMilliseconds(-1)
+           break
+         case "month":
+           boc = getBeginOfWeek(new Date(moment.getFullYear(), moment.getMonth(), 1), options)
+@@ -547,9 +565,9 @@
+     const makeDayHeaderDom = (dom, options, range) => {
+       let wm = new Date(range.boc.valueOf())
+       let dayDom = document.createElement("div")
+       dayDom.classList.add("headerContainer", "weekGrid")
+-      for (let i = 0; i < 7; i++) {
++      for (let i = 0; i < daysPerRow; i++) {
+         let dm = new Date(wm.getFullYear(), wm.getMonth(), wm.getDate() + i)
+         let day = (dm.getDay() + 7) % 7
+         let dDom = document.createElement("div")
+         dDom.classList.add("weekday", `weekday_${day}`)
+@@ -614,17 +632,17 @@
+
          let boundary = []
- 
+
          let cm = new Date(wm.valueOf())
-@@ -655,7 +670,7 @@ Module.register("MMM-CalendarExt3", {
- 
-           eDom.style.gridColumnStart = startLine + 1
-           eDom.style.gridColumnEnd = endLine + 1
--
-+          
-           if (event?.noMarquee) {
-             eDom.dataset.noMarquee = true
-           }
+-        for (let i = 0; i < 7; i++) {
++        for (let i = 0; i < daysPerRow; i++) {
+           if (i) cm = new Date(cm.getFullYear(), cm.getMonth(), cm.getDate() + 1)
+           ccDom.append(makeCellDom(cm, i))
+           boundary.push(cm.getTime())
+         }
+         boundary.push(cm.setHours(23, 59, 59, 999))
+
+         let sw = new Date(wm.valueOf())
+-        let ew = new Date(sw.getFullYear(), sw.getMonth(), sw.getDate() + 6, 23, 59, 59, 999)
++        let ew = new Date(sw.getFullYear(), sw.getMonth(), sw.getDate() + daysPerRow - 1, 23, 59, 59, 999)
+         let eventsOfWeek = events.filter((ev) => {
+           return !(ev.endDate <= sw.getTime() || ev.startDate >= ew.getTime())
+         })
+         for (let event of eventsOfWeek) {
+@@ -712,9 +730,9 @@
+         wDom.append(ccDom)
+         wDom.append(ecDom)
+
+         dom.append(wDom)
+-        wm = new Date(wm.getFullYear(), wm.getMonth(), wm.getDate() + 7)
++        wm = new Date(wm.getFullYear(), wm.getMonth(), wm.getDate() + daysPerRow)
+       } while (wm.valueOf() <= eoc.valueOf())
+     }
+
+     const customHeaderDom = (dom, options, { boc, eoc }) => {

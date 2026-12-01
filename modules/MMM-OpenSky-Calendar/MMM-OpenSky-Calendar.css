@@ -1,6 +1,6 @@
-/* MMM-OpenSky-Calendar — the Calendar page: month view styling + toolbar */
+/* MMM-OpenSky-Calendar — month, day, week and two-week views + toolbar */
 
-/* ---------- toolbar on the month title line, right-aligned: [+ Add Event]  [‹] [Today] [›] ---------- */
+/* ---------- toolbar on the date title line ---------- */
 .os-cal-nav {
   position: absolute;
   top: 102px;            /* level with the month title */
@@ -33,6 +33,8 @@
 
 .os-nav-icon { width: 22px; height: 22px; display: block; }
 .os-nav-prev, .os-nav-next { padding: 0; width: 48px; }
+.os-nav-view { min-width: 110px; background: var(--os-accent-tint); }
+.os-nav-btn:focus-visible { outline: 3px solid var(--os-accent); outline-offset: 3px; }
 
 .os-nav-text {
   font-size: 17px;
@@ -85,6 +87,10 @@
   font-size: 32px;
   margin-bottom: 12px;
   padding-left: 8px;
+  padding-right: 650px; /* Reserve room for the toolbar, including the view button. */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   flex-shrink: 0;
 }
 
@@ -123,6 +129,7 @@
   top: 44px !important;
   bottom: auto !important;
   height: calc(100% - 46px) !important;
+  max-height: calc(var(--maxeventlines) * 32px); /* Clip pills in CX3's zero-height overflow rows. */
   padding-top: 0 !important;
   grid-template-rows: repeat(var(--maxeventlines), minmax(0, 32px)) !important;
   align-content: start;
@@ -145,7 +152,7 @@
   position: relative;
   overflow: visible !important;
 }
-.CX3 .cell:not(.focusMonth) { background-color: #f6f7f8 !important; }
+.CX3[data-mode="month"] .cell:not(.focusMonth) { background-color: #f6f7f8 !important; }
 
 .CX3 .cellHeader {
   height: var(--cellheaderheight) !important;
@@ -181,7 +188,7 @@
   background: transparent !important;
   pointer-events: auto;
 }
-.CX3 .cell:not(.focusMonth) .cellDate { color: #b3b8bf !important; font-weight: 500; }
+.CX3[data-mode="month"] .cell:not(.focusMonth) .cellDate { color: #b3b8bf !important; font-weight: 500; }
 
 /* CX3 draws its own underline/borders on the date and title parts */
 .CX3 .dateParts,

@@ -41,7 +41,12 @@ The settings files are found through environment variables set by the services (
 
 ## Conventions for code changes
 - Module fields/methods must not reuse MagicMirror's `Module` names (`data`, `show`, `hide`, `config`, `name`…).
-- No emoji in the UI (Raspberry Pi OS has no color-emoji font) — use inline SVG.
+- Use inline SVG for OpenSky's UI icons. User-provided calendar titles may contain emoji: the installer adds
+  `fonts-noto-color-emoji`, and the base theme's font fallback covers Home, Calendar and the event editor.
+  Preserve those Unicode characters as text (see `tools/scenarios/calendar-emoji.js`).
+- Calendar's view button cycles Month → Day → Week → 2 Weeks; Today/idle reset keep the view. The single-day grid
+  requires OpenSky's CalendarExt3 patch (`daysInView: 1`), so re-run `tools/dev-setup.sh` after changing that patch.
+  Keep the navigation unit tests and `tools/scenarios/calendar-views.js` in step with changes.
 - Errors people see are plain and say what to do ("check the app-specific password in secrets.json").
 - Private values never reach a log or the page: node helpers read `secrets.json`; the test harness fails a run if
   any `secrets.json` value appears in MagicMirror's output.

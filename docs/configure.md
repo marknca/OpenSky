@@ -42,7 +42,7 @@ After changing either file, run **`opensky restart`**. If the screen doesn't com
   <https://open-meteo.com/en/docs> and copy the latitude and longitude.
 - `locale.timeFormat`: `12` (3:00 PM) or `24` (15:00).
 - `locale.units`: `"imperial"` (°F) or `"metric"` (°C).
-- `locale.firstDayOfWeek`: `0` = Sunday, `1` = Monday (month view).
+- `locale.firstDayOfWeek`: `0` = Sunday, `1` = Monday (Calendar month, week and two-week views).
 - `locale.locale`: how dates are written (`"en-US"`, `"en-GB"`…) — on the screen and in date boxes.
 - The **time zone** comes from the Pi itself. To change it: `sudo raspi-config nonint do_change_timezone America/Chicago` (use your zone).
 
@@ -68,7 +68,7 @@ These are the buttons on the left, in this order. The first one is where the scr
 | Page | What it is |
 |---|---|
 | `home` | the week ahead, your lists and a photo |
-| `calendar` | month view (two weeks / one week from its toolbar), tap a day or event to see or edit it |
+| `calendar` | month, day, week or two-week view; tap the view button to cycle through them, or a day/event to see or edit it |
 | `lists` | every list side by side, each one scrolls (Home shows the first three) |
 | `wordgame` | a daily five-letter word puzzle for the whole family (one shared board a day, family stats) |
 | `timer` | kitchen timers with a chime |
@@ -129,6 +129,19 @@ pick an icon, optionally lock it with a PIN, then **Restart now**. Edit or remov
 
 ## Calendars
 OpenSky can show any number of calendars, each with its own color. Some can also be **added to and edited from the screen**.
+
+On the **Calendar** page, the view button beside **Add Event** shows the current view. Tap it to cycle through
+**Month → Day → Week → 2 Weeks → Month**. The arrows move by one month, one day, one week or two weeks to match.
+**Today** returns to the current date while keeping your chosen view. Switching views keeps the date you were
+browsing, and **Add Event** starts on that date. Week views follow `locale.firstDayOfWeek`.
+
+The chosen view stays selected when you leave the Calendar page and return; restarting OpenSky starts in Month.
+After an idle reset, the calendar returns to today's date while keeping the view. Tap a day to see all its events
+when there are more than fit in the grid.
+
+**Emoji in event titles** appear in Home's week tiles and Next Week list, the Calendar page, and event popups and
+editing fields. No setting is needed: the installer supplies the color emoji font, which works offline. Keep using
+emoji in your calendar app as usual. If they appear as empty squares, see [troubleshooting.md](troubleshooting.md#emoji-in-calendar-titles-show-as-squares).
 
 ```json
 "calendar": {

@@ -13,6 +13,7 @@ that runs a family's screen.
    `node node_modules/electron/install.js`.
 3. Link this repo into it: `tools/dev-setup.sh` (re-run after adding a module).
 4. Test tools: `cd tools && npm install` (Playwright core only — no browsers are downloaded).
+5. Emoji font (also installed by `install.sh`): `sudo apt-get install fonts-noto-color-emoji`.
 
 ## Running tests
 Everything at once: `tools/test-all.sh` (unit tests + every scenario; starts/stops the compositor itself).
@@ -57,6 +58,15 @@ compositor with `WAYLAND_DISPLAY=wayland-1 OPENSKY_PORT=8084 OPENSKY_HOME=<scrat
 The real end-to-end test is a fresh SD card.
 
 ## Coverage notes
+`node tools/test-calendar-views.js` covers view cycling, month-end clamping, year changes and daylight saving.
+`tools/scenarios/calendar-views.js` checks the real day/week/two-week/month grids, date ranges, first day of week,
+navigation, Today/idle reset, the Add Event date, event/day taps, overflow and toolbar layout, with synthetic events.
+
+`tools/scenarios/calendar-emoji.js` checks event titles in Home (including Next Week), CalendarExt3, the day list,
+event details and the edit form. It checks the font actually used for glyphs through Chromium's DevTools protocol,
+including skin tones, joined family emoji, flags and variation selectors; keeping Unicode in the DOM alone would
+not catch missing fonts. Screenshots are saved for visual inspection.
+
 Every provider has a unit test against a fake server and an on-screen scenario (`tools/scenarios/`) that patches a copy
 of the settings (`patchSettings` / `patchSecrets` / `env` in the scenario). Known gap: **CalDAV on the screen** —
 the calendar service is tested against Radicale (`test-calendar-service.py`) and its wiring by `test-config.js`, but

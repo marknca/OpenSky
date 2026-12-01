@@ -12,7 +12,9 @@ html, body {
   margin: 0;
   background: #ffffff;
   color: #222;
-  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  /* Keep a text font first, even when the named desktop fonts are missing on the Pi.
+     The installer supplies Noto; Home, CalendarExt3 and the event editor inherit these emoji fallbacks. */
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif, "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji";
   font-size: 18px;
   overflow: hidden;
 }

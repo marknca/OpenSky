@@ -29,6 +29,7 @@ cd ~/OpenSky
 
 The installer:
 - checks the Pi and downloads what OpenSky needs (MagicMirror², and a newer Node.js only if needed)
+- installs the color emoji font used by calendar event titles
 - asks a few questions: your **family name** and **town**. The town is used for weather, °F/°C and the clock style.
 - asks a few yes/no questions. Answer **yes** to all of them:
   - "Keep the screen from going blank by itself?" OpenSky has its own Sleep button.

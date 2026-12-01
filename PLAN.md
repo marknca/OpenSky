@@ -22,7 +22,7 @@ can install, configure and extend.
    OpenSky offers several providers behind one setting. The matrix below tracks them.
 
 ## Scope
-- In: Home (week + lists + photos), Calendar (month/week, add/edit), Lists, Timer, Smart Home page, Settings,
+- In: Home (week + lists + photos), Calendar (month/day/week/two-week, add/edit), Lists, Timer, Smart Home page, Settings,
   sidebar, header pills (countdown, sports), curbside pickup icons, Wordle-style daily game, sleep/wake.
 - Later (add-on): **Food** (restaurants nearby).
 - Out: the reference build's finance page. (A generic "PIN-locked embedded page" may come back as an option.)
@@ -66,7 +66,7 @@ Legend: **default** = what a new install uses; ✅ = in the reference build alre
    ✅ Home (events from any calendar source, named color palette + rules, shared weather, provider-neutral lists
    card, photos from a folder/USB stick or Immich, generic pickup schedule + New Bedford preset).
    ✅ Calendar sources (public links in settings, private links in secrets.json, MagicMirror's own fetcher),
-   ✅ Calendar page (MMM-CalendarExt3 pinned + patch, toolbar, taps, two-line fitting, palette colors).
+   ✅ Calendar page (MMM-CalendarExt3 pinned + patch, rotating month/day/week/two-week toolbar, taps, two-line fitting, palette colors).
    ✅ On-device calendar (default, no account) + event editor (day list, view, add, edit, delete; linked calendars
    read-only; changes go through the node helper).
    ✅ CalDAV calendar service (services/calendar-service: iCloud/Fastmail/Nextcloud…, add/edit/delete, offline

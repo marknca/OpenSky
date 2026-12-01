@@ -36,7 +36,7 @@ opensky/
 | MMM-OpenSky-Sidebar | MMM-SidebarNav | page list from settings; sleep/wake via the screen service |
 | MMM-OpenSky-Header | MMM-HeaderBar | family name, clock, weather provider, countdown + sports pills |
 | MMM-OpenSky-Home | MMM-HomeDashboard | week tiles, lists card, photos card (providers), pickup icons |
-| MMM-OpenSky-CalendarNav / -CalendarHelper / -EventEditor | MMM-CalendarNav / -CalendarHelper / -CalendarEditor | month/week view uses MMM-CalendarExt3 (pinned + patch) |
+| MMM-OpenSky-Calendar / -EventEditor | MMM-CalendarNav / -CalendarHelper / -CalendarEditor | month/day/week/two-week views use MMM-CalendarExt3 (pinned + patch); rotating view button, date navigation, event/day popups |
 | MMM-OpenSky-Lists ✅ | MMM-Todoist / MMM-TaskEditor / MMM-TodoistQuickAdd | `lib/lists.js` providers: on-device (default, `config/lists.json`), Todoist (token in secrets.json); add / edit / check-off-with-Undo popups; broadcasts `OPENSKY_LISTS` |
 | MMM-OpenSky-ListsPage ✅ | (Todoist page) | page `lists`: every list side by side; columns drawn by `lib/client` `OpenSkyListColumn` (+ `list-columns.css`), same as Home |
 | MMM-OpenSky-Timer | MMM-Timer | |
@@ -48,6 +48,18 @@ opensky/
 
 Community modules used (all MIT): MMM-CalendarExt3 (MMRIZE), MMM-Keyboard (lavolp3), MMM-Todoist (cbrooker),
 MMM-pages (edward-shen), MMM-Remote-Control (Jopyth), MMM-HomeAssistant (ambarusa), MMM-EmbedURL (Tom-Hirschberger).
+
+## Calendar views
+`MMM-OpenSky-Calendar` owns the toolbar's selected view and focused local date. It sends `CX3_SET_CONFIG` with an
+absolute `referenceDate` when browsing (`null` follows today on redraw after midnight), clears upstream relative
+offsets, and sets the range and event capacity for each view.
+Month is the startup default. Today and idle reset keep the view; the selection lasts until restart. Date arithmetic
+uses local calendar days (including daylight-saving transitions), and month navigation clamps to the last valid day.
+
+The patch in `patches/MMM-CalendarExt3.patch` adds `daysInView: 1`: upstream's `day` mode normally starts a rolling
+week on the reference date. The patch makes its range, header, cells, event boundaries and grid columns agree on
+one day. Without this option, the upstream rolling-week behavior is unchanged. Re-run `tools/dev-setup.sh` after
+changing the patch; installed systems get it through `install.sh`. Grey adjacent-month styling applies only in Month.
 
 ## Google Calendar (lib/google-calendar.js)
 Same process as other MagicMirror Google modules (the user's own Desktop-app OAuth client) but guided from phone setup:
@@ -100,6 +112,9 @@ Phone page: `modules/MMM-OpenSky-Setup/phone/` (no libraries). QR: `lib/client/v
   MMM-CalendarExt3 calls `event.symbol.join()` and stops drawing the month without it.
 
 ## Lessons from the reference build (keep these true)
+- Calendar titles stay Unicode text. `install.sh` ensures Debian's `fonts-noto-color-emoji` package is installed;
+  `css/opensky.css` includes Noto/Apple/Segoe color emoji fallbacks after the text fonts. Home, CalendarExt3,
+  event popups and editor inputs inherit the stack. UI icons still use inline SVG.
 - MagicMirror serves `config.js` to the network → secrets live in `secrets.json`, read server-side.
 - Never name a module property `this.data` (MagicMirror uses `module.data`).
 - MagicMirror's window has Node integration: browser scripts must attach to `window` even when `module` exists.

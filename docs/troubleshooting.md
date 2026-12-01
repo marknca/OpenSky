@@ -37,6 +37,20 @@ Raspberry Pi OS blanks the screen when idle. Run `sudo raspi-config nonint do_bl
 - **Google**: use the *Secret address in iCal format*, not the "public URL" (which only works for public calendars).
 - New events in Google or Outlook can take a while to appear. Those services update their links on their own schedule, sometimes hours.
 
+## Emoji in calendar titles show as squares
+The Pi needs a color emoji font. New installs and updates install it automatically. After pulling this change into
+an existing checkout, run `./install.sh --yes` from the OpenSky folder, then `opensky restart`.
+
+To repair just the missing font on the Pi:
+```bash
+sudo apt-get update
+sudo apt-get install -y fonts-noto-color-emoji
+opensky restart
+```
+Emoji render locally, so no internet is needed after installation. Very new emoji may need a newer font package;
+update it with the same commands. If you view OpenSky in another computer's browser, that computer also needs an
+emoji font.
+
 ## Google calendar (with editing) problems
 See the "Problems" list at the end of [google-calendar.md](google-calendar.md). The usual cause of a sign-in that stops
 after a week is a Google app left in "Testing": publish it.

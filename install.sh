@@ -92,12 +92,15 @@ free_mb=$(df -Pm "$RUNTIME" | awk 'NR==2 {print $4}')
 need=()
 for c in git curl xz python3; do command -v "$c" >/dev/null || need+=("$c"); done
 python3 -c 'import venv, ensurepip' 2>/dev/null || need+=(python3-venv)
+# Raspberry Pi OS can lack emoji glyphs: calendar titles then show empty squares.
+# Check on every install/update, including machines installed before emoji support.
+[ "$(dpkg-query -W -f='${Status}' fonts-noto-color-emoji 2>/dev/null || true)" = "install ok installed" ] || need+=(fonts-noto-color-emoji)
 if [ ${#need[@]} -gt 0 ]; then
   pkgs=$(printf '%s\n' "${need[@]}" | sed 's/^xz$/xz-utils/' | tr '\n' ' ')
   say "Installing system packages: $pkgs(needs sudo)"
   sudo apt-get update -q && sudo apt-get install -y -q $pkgs
 fi
-ok "git, curl, Python ready"
+ok "git, curl, Python and emoji font ready"
 
 # ---------------------------------------------------------------- Node.js
 say "Node.js"
