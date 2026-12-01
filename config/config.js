@@ -135,7 +135,8 @@ const PAGES = {
     {
       module: "MMM-OpenSky-Calendar",
       position: "fullscreen_above",
-      config: { instanceId: "OPENSKY", canAddEvents, eventColors: (s.calendar && s.calendar.colors) || null }
+      config: { instanceId: "OPENSKY", canAddEvents, eventColors: (s.calendar && s.calendar.colors) || null,
+        firstDayOfWeek: locale.firstDayOfWeek === 1 ? 1 : 0, timeGrid: (s.calendar && s.calendar.timeGrid) || {} }
     }
   ],
   home: () => [{

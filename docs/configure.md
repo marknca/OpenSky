@@ -139,6 +139,20 @@ The chosen view stays selected when you leave the Calendar page and return; rest
 After an idle reset, the calendar returns to today's date while keeping the view. Tap a day to see all its events
 when there are more than fit in the grid.
 
+**Day and Week** show an hourly grid from **5 AM to midnight**, even on empty days. Scroll vertically to see later
+hours; date headings and all-day events stay at the top. Appointments are positioned by start time and duration,
+with overlapping appointments side by side. Very short events get enough height for a readable label. Tap an event
+for details, or a date/empty space for the day's full event list. An **outside hours** button opens that list when
+there are appointments entirely before or after the displayed hours. Month and 2 Weeks use the compact summary grid.
+
+To change the displayed hours, add this inside `calendar` in `opensky.json`:
+```json
+"timeGrid": { "startHour": 5, "endHour": 24 }
+```
+Use whole hours: `startHour` is 0–23 and `endHour` is 1–24, with the end later than the start. `24` means midnight at
+the end of the day; `0` means midnight at its start. Omitted hours use the defaults above; invalid ranges fall back
+to 5 AM–midnight. Hour labels follow `locale.timeFormat`. These settings affect Day and Week only.
+
 **Emoji in event titles** appear in Home's week tiles and Next Week list, the Calendar page, and event popups and
 editing fields. No setting is needed: the installer supplies the color emoji font, which works offline. Keep using
 emoji in your calendar app as usual. If they appear as empty squares, see [troubleshooting.md](troubleshooting.md#emoji-in-calendar-titles-show-as-squares).

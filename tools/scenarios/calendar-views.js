@@ -1,4 +1,4 @@
-// Real CalendarExt3 rendering and taps in all four views, with deterministic events around today.
+// Real hourly/native calendar rendering and taps in all four views, with deterministic events around today.
 module.exports = async (page, h) => {
   const R = {}, ok = (name, value, info) => { R[name] = !!value; h.log(`${value ? "PASS" : "FAIL"}  ${name}${info ? " — " + JSON.stringify(info) : ""}`); };
   const dates = await page.evaluate(() => {
@@ -18,25 +18,25 @@ module.exports = async (page, h) => {
     return { today: at(0), tomorrow: at(1), monday: week.getTime(), totalToday: 28 };
   });
   const calendar = () => page.evaluate(() => {
-    const c = document.querySelector(".CX3.bodice");
+    const c = document.querySelector(".os-cal-time-view:not([hidden])") || document.querySelector(".CX3.bodice");
     return { mode: c.dataset.mode, start: Number(c.dataset.beginOfCalendar), end: Number(c.dataset.endOfCalendar),
-      cells: c.querySelectorAll(".cell").length, rows: c.querySelectorAll(".week").length,
-      label: document.querySelector(".os-nav-view").textContent, title: c.querySelector(".headerTitle").textContent };
+      cells: c.querySelectorAll(".cell, .os-tg-day").length, rows: c.querySelectorAll(".week").length,
+      label: document.querySelector(".os-nav-view").textContent, title: c.querySelector(".headerTitle, .os-tg-title").textContent };
   });
   const waitView = async (mode, cells) => {
     await page.waitForFunction(({ mode, cells }) => {
-      const c = document.querySelector(".CX3.bodice");
-      return c?.dataset.mode === mode && (cells ? c.querySelectorAll(".cell").length === cells : c.querySelectorAll(".cell").length >= 28);
+      const c = document.querySelector(".os-cal-time-view:not([hidden])") || document.querySelector(".CX3.bodice");
+      return c?.dataset.mode === mode && (cells ? c.querySelectorAll(".cell, .os-tg-day").length === cells : c.querySelectorAll(".cell, .os-tg-day").length >= 28);
     }, { mode, cells });
     await h.sleep(400); // finish layout, title fitting and popup animations before inspecting or tapping
   };
-  const waitStart = (start) => page.waitForFunction((start) => Number(document.querySelector(".CX3.bodice").dataset.beginOfCalendar) === start, start);
+  const waitStart = (start) => page.waitForFunction((start) => Number((document.querySelector(".os-cal-time-view:not([hidden])") || document.querySelector(".CX3.bodice")).dataset.beginOfCalendar) === start, start);
   const addDays = (time, days) => { const d = new Date(time); d.setDate(d.getDate() + days); return d.getTime(); };
   const closePopup = async () => { await h.tap(".event-close-btn"); await h.sleep(100); };
   const checkLayout = async (label) => {
     const fits = await page.evaluate(() => {
-      const c = document.querySelector(".CX3.bodice"), b = c.getBoundingClientRect(), bar = document.querySelector(".os-cal-nav").getBoundingClientRect();
-      const title = document.createRange(); title.selectNodeContents(c.querySelector(".headerTitle"));
+      const c = document.querySelector(".os-cal-time-view:not([hidden])") || document.querySelector(".CX3.bodice"), b = c.getBoundingClientRect(), bar = document.querySelector(".os-cal-nav").getBoundingClientRect();
+      const title = document.createRange(); title.selectNodeContents(c.querySelector(".headerTitle, .os-tg-title"));
       return b.bottom <= innerHeight + 1 && bar.right <= innerWidth && title.getBoundingClientRect().right < bar.left &&
         [...document.querySelectorAll(".os-cal-nav button")].every((e) => { const r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); });
     });
@@ -51,24 +51,26 @@ module.exports = async (page, h) => {
   await h.tap(".os-nav-view"); await waitView("day", 1);
   let state = await calendar();
   ok("Day is exactly today, with a one-column grid", state.start === dates.today && state.end === dates.tomorrow - 1 && await page.evaluate(() => {
-    const cell = document.querySelector(".CX3 .cell").getBoundingClientRect(), grid = document.querySelector(".CX3 .week").getBoundingClientRect();
-    return cell.width > grid.width * 0.98 && document.querySelectorAll(".CX3 .headerContainer .weekday").length === 1;
+    const cell = document.querySelector(".os-tg-day").getBoundingClientRect(), grid = document.querySelector(".os-tg-body").getBoundingClientRect();
+    return Math.abs(cell.width - (grid.width - 78)) < 2 && document.querySelectorAll(".os-tg-date").length === 1;
   }), state);
   ok("day includes spanning events and excludes other days", await page.evaluate(() => {
-    const titles = [...document.querySelectorAll(".CX3 .event")].map((e) => e.dataset.title);
-    return titles.includes("Birthday 🎂") && titles.includes("Overnight visit") && titles.includes("Three-day trip") && !titles.includes("Tomorrow only") && !titles.includes("Ended at midnight");
+    const titles = [...document.querySelectorAll(".os-tg-event")].map((e) => e.dataset.title);
+    return titles.includes("Birthday 🎂") && !titles.includes("Overnight visit") && document.querySelector(".os-tg-outside")?.textContent === "1 outside hours" && titles.includes("Three-day trip") && !titles.includes("Tomorrow only") && !titles.includes("Ended at midnight");
   }));
-  ok("busy day offers overflow", await page.locator(".CX3 .cell.hasMore").count() === 1);
-  ok("overflow pills are clipped below the displayed rows", await page.evaluate(() => {
-    const layer = document.querySelector(".CX3 .eventContainer").getBoundingClientRect();
-    return !document.elementFromPoint(layer.x + layer.width / 2, layer.bottom + 12)?.closest(".event");
+  ok("busy day lays out every timed event", await page.locator(".os-tg-timed-event").count() === 25);
+  ok("overlapping cards stay inside their day column", await page.evaluate(() => {
+    const day = document.querySelector(".os-tg-day").getBoundingClientRect();
+    return [...document.querySelectorAll(".os-tg-timed-event")].every((e) => {
+      const b = e.getBoundingClientRect(); return b.left >= day.left && b.right <= day.right && b.bottom <= day.bottom;
+    });
   }));
   await checkLayout("day");
-  await h.tap('.CX3 .event[data-title="Birthday 🎂"]'); await h.sleep(300);
+  await h.tap('.os-tg-all-day-event[data-title="Birthday 🎂"]'); await h.sleep(300);
   ok("day event tap opens emoji title", await page.locator(".event-view-title").textContent() === "Birthday 🎂");
   await closePopup();
-  await h.tap(".CX3 .cellDate"); await h.sleep(300);
-  ok("day tap lists every event, including overflow", await page.locator(".day-event-title").count() === dates.totalToday);
+  await h.tap(".os-tg-date"); await h.sleep(300);
+  ok("day tap lists every event, including outside hours", await page.locator(".day-event-title").count() === dates.totalToday);
   await closePopup();
   await h.tap(".os-nav-next"); await waitStart(dates.tomorrow);
   ok("day arrow advances one day", (await calendar()).start === dates.tomorrow);
@@ -86,7 +88,11 @@ module.exports = async (page, h) => {
     await h.tap(".os-nav-view"); await waitView("week", cells);
     state = await calendar();
     ok(`${label}: correct range, Monday first`, state.label === label && state.start === dates.monday && state.end === addDays(dates.monday, days) - 1, state);
-    ok(`${label}: other months are not greyed`, await page.evaluate(() => [...document.querySelectorAll(".CX3 .cell:not(.today)")].every((c) => getComputedStyle(c).backgroundColor === "rgb(255, 255, 255)")));
+    ok(`${label}: other months are not greyed`, await page.evaluate(() => {
+      const hourly = document.querySelector(".os-cal-time-view:not([hidden])");
+      return [...document.querySelectorAll(hourly ? ".os-tg-day:not(.is-today)" : ".CX3 .cell:not(.today)")].every((c) =>
+        getComputedStyle(c).backgroundColor === (hourly ? "rgba(0, 0, 0, 0)" : "rgb(255, 255, 255)"));
+    }));
     await checkLayout(label === "Week" ? "week" : "two-weeks");
     await h.tap(".os-nav-next"); await waitStart(addDays(dates.monday, days));
     ok(`${label}: next advances a whole view`, (await calendar()).start === addDays(dates.monday, days));

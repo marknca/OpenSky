@@ -54,6 +54,118 @@
 }
 .os-nav-add .os-nav-icon { width: 20px; height: 20px; }
 
+/* ---------- hourly Day / Week views ---------- */
+.os-calendar-time-active .MMM-CalendarExt3 { display: none !important; }
+.os-cal-time-view[hidden] { display: none; }
+.os-cal-time-view {
+  position: absolute;
+  top: 102px;
+  left: var(--os-content-left, 112px);
+  right: 24px;
+  bottom: 22px;
+  display: flex;
+  flex-direction: column;
+  color: #1f2937;
+}
+.os-tg-title {
+  margin: 0 0 12px;
+  padding: 0 650px 0 8px;
+  font-size: 32px;
+  line-height: 38px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
+.os-tg-scroll {
+  --os-tg-gutter: 78px;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  border: 1px solid #ddd;
+  border-radius: 18px;
+  background: #fff;
+}
+.os-tg-sticky { position: sticky; top: 0; z-index: 10; background: #fff; }
+.os-tg-days, .os-tg-all-day, .os-tg-body {
+  display: grid;
+  grid-template-columns: var(--os-tg-gutter) repeat(var(--os-tg-days), minmax(0, 1fr));
+}
+.os-tg-days { border-bottom: 1px solid #ddd; }
+.os-tg-date {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  background: #fff;
+  color: #59616c;
+  font: inherit;
+  cursor: pointer;
+}
+.os-tg-weekday { font-size: 16px; }
+.os-tg-date-number { min-width: 34px; line-height: 34px; border-radius: 50%; font-size: 21px; font-weight: 600; }
+.os-tg-date.is-today .os-tg-date-number { background: var(--os-accent); color: #fff; }
+.os-tg-all-day { border-bottom: 2px solid #d4d4d4; }
+.os-tg-all-day-label { padding: 12px 10px 0 0; font-size: 13px; color: #6b7280; text-align: right; }
+.os-tg-all-day-cell {
+  min-width: 0;
+  min-height: 42px;
+  max-height: 140px;
+  padding: 6px 3px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  border-left: 1px solid #e2e2e2;
+}
+.os-tg-body { position: relative; margin-top: 14px; margin-bottom: 18px; }
+.os-tg-ruler { position: relative; color: #6b7280; }
+.os-tg-hour { position: absolute; right: 10px; transform: translateY(-50%); font-size: 13px; line-height: 18px; white-space: nowrap; }
+.os-tg-day {
+  position: relative;
+  min-width: 0;
+  border-left: 1px solid #ddd;
+  border-bottom: 1px solid #d6d6d6;
+  background-image: repeating-linear-gradient(to bottom, #d6d6d6 0 1px, transparent 1px calc(var(--os-tg-hour-height) / 2), #efefef calc(var(--os-tg-hour-height) / 2) calc(var(--os-tg-hour-height) / 2 + 1px), transparent calc(var(--os-tg-hour-height) / 2 + 1px) var(--os-tg-hour-height));
+}
+.os-tg-day.is-today { background-color: #fffaf7; }
+.os-tg-event {
+  --evc-bg: #e5e7eb;
+  --evc-bar: #9ca3af;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 4px 7px;
+  border: 0;
+  border-left: 3px solid var(--evc-bar);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--evc-bg) 70%, white);
+  color: #253042;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.25;
+  text-align: left;
+  overflow: hidden;
+  cursor: pointer;
+}
+.os-tg-event:hover { filter: brightness(.97); }
+.os-tg-event:focus-visible, .os-tg-date:focus-visible, .os-tg-outside:focus-visible { outline: 3px solid var(--os-accent); outline-offset: -3px; }
+.os-tg-timed-event { position: absolute; z-index: 1; display: flex; flex-direction: column; align-items: stretch; }
+.os-tg-event-title { font-weight: 600; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.os-tg-event-time { margin-top: 3px; font-size: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.os-tg-event.is-short { padding-top: 2px; padding-bottom: 2px; }
+.os-tg-event.is-short .os-tg-event-title { display: block; white-space: nowrap; text-overflow: ellipsis; }
+.os-tg-event.is-short .os-tg-event-time { display: none; }
+.os-tg-event.continues-before { border-top: 2px dashed var(--evc-bar); border-top-left-radius: 0; border-top-right-radius: 0; }
+.os-tg-event.continues-after { border-bottom: 2px dashed var(--evc-bar); border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.os-tg-all-day-event { display: block; width: 100%; height: 30px; margin-bottom: 3px; }
+.os-tg-all-day-event .os-tg-event-title { display: block; white-space: nowrap; text-overflow: ellipsis; }
+.os-tg-outside { border: 0; background: transparent; color: #59616c; font: inherit; font-size: 12px; padding: 5px; cursor: pointer; }
+
 /* ---------- the month view (MMM-CalendarExt3) ---------- */
 .CX3 {
   --defaultcolor: #333;

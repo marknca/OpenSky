@@ -20,9 +20,9 @@ const mod = (c, name) => c.modules.find((m) => m.module === name);
 const errs = []; const origErr = console.error; console.error = (...a) => errs.push(a.join(" "));
 
 const c = build({
-  family: { name: "The Testers" }, locale: { timeFormat: 24, units: "metric", locale: "en-GB" },
+  family: { name: "The Testers" }, locale: { timeFormat: 24, units: "metric", locale: "en-GB", firstDayOfWeek: 1 },
   pages: ["home", "calendar", "lists", "smarthome", "money", "wordgame", "timer", "nope"],
-  calendar: { holidays: "GB", holidaysRegion: "GB-SCT", sources: [
+  calendar: { holidays: "GB", holidaysRegion: "GB-SCT", timeGrid: { startHour: 6, endHour: 22 }, sources: [
     { name: "Family", type: "local", color: "blue" }, { name: "Shared", type: "caldav", color: "green" },
     { name: "Work", type: "google", calendarId: "primary" }, { name: "Club", type: "google", calendarId: "c@group.calendar.google.com", readOnly: true },
     { name: "Mom" }, { name: "Holidays", url: "https://x/evil.ics" }], service: { port: 5099 } },
@@ -99,6 +99,11 @@ ok("18 the Pi's rule (lib/accent.js) and the screen/phone's (OpenSkyAccent) agre
   same && SA.code("3B82F6") === "#3b82f6" && SA.code("teal") === null && SA.hex("teal") === "#11998e" && SA.hex("peach") === "#e8663f" &&
   SA.light("#fff4cc") && SA.light("#ffffff") && !SA.light("#e8663f") && !SA.light("#1d4ed8"));
 delete global.window; delete global.document;
+
+const calendarConfig = mod(c, "MMM-OpenSky-Calendar").config;
+ok("19 hourly calendar receives its hours and first day of week", calendarConfig.timeGrid.startHour === 6 && calendarConfig.timeGrid.endHour === 22 && calendarConfig.firstDayOfWeek === 1);
+const defaultCalendar = mod(build({ pages: ["calendar"] }), "MMM-OpenSky-Calendar").config;
+ok("20 calendar without custom hours uses the renderer defaults", Object.keys(defaultCalendar.timeGrid).length === 0 && defaultCalendar.firstDayOfWeek === 0);
 
 
 fs.rmSync(tmp, { recursive: true, force: true });

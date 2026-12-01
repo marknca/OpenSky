@@ -1,20 +1,23 @@
 /* MMM-OpenSky-Calendar — the Calendar page's own parts, next to MMM-CalendarExt3 ("CX3"):
  * - toolbar: [+ Add Event] (only with an event editor) [Month / Day / Week / 2 Weeks] [‹] [Today] [›]
+ * - Day / Week: scrollable hour grid via window.OpenSkyTimeGrid; Month / 2 Weeks use CX3
  * - taps: an event → CALENDAR_EVENT_CLICKED, empty space in a day → CALENDAR_DAY_CLICKED {date, events}
  *   (the event editor shows them)
  * - two-line event names where a day has room (window.OpenSkyFit.cx3All after every redraw)
  * - Today / idle reset returns to the current date, keeping the selected view
- * Event colors come from window.OpenSkyEventColors through CX3's eventTransformer (set in config.js).
+ * Event colors come from window.OpenSkyEventColors (through CX3's eventTransformer for its summary views).
  */
 Module.register("MMM-OpenSky-Calendar", {
   defaults: {
     instanceId: "OPENSKY",
     canAddEvents: false,
-    eventColors: null
+    eventColors: null,
+    firstDayOfWeek: 0,
+    timeGrid: { startHour: 5, endHour: 24 }
   },
 
   getStyles() { return ["MMM-OpenSky-Calendar.css"]; },
-  getScripts() { return ["modules/opensky-lib/client/opensky-client.js"]; },
+  getScripts() { return ["modules/opensky-lib/client/opensky-client.js", "modules/opensky-lib/client/calendar-time-grid.js"]; },
 
   calendarViews: [
     { label: "Month", period: "month", mode: "month", days: 0, weeks: 1, lines: 3 },
@@ -57,6 +60,8 @@ Module.register("MMM-OpenSky-Calendar", {
     if (n === "DOM_OBJECTS_CREATED" && window.OpenSkyEventColors) window.OpenSkyEventColors.configure(this.config.eventColors);
     else if (n === "PAGE_CHANGED" && this.refit) this.refit();   // sizes are only measurable while visible
     else if (n === "OPENSKY_IDLE_RESET") this.today();
+    // Wait until every recipient has processed the notification so CX3's event pool/config is current.
+    if (["CALENDAR_EVENTS", "CX3_DOM_UPDATED", "DOM_OBJECTS_CREATED"].includes(n)) this.scheduleTimeGrid();
   },
 
   getDom() {
@@ -78,7 +83,13 @@ Module.register("MMM-OpenSky-Calendar", {
     button("os-nav-next", this.svg("M9 5l7 7-7 7"), () => this.move(1), "Next month");
     this.navBar = bar;
     this.updateToolbar();
-    return bar;
+    const root = document.createElement("div");
+    this.timeGridHost = document.createElement("section");
+    this.timeGridHost.className = "os-cal-time-view";
+    this.timeGridHost.hidden = true;
+    root.append(bar, this.timeGridHost);
+    this.scheduleTimeGrid();
+    return root;
   },
 
   currentDate() {
@@ -112,6 +123,43 @@ Module.register("MMM-OpenSky-Calendar", {
         : view.mode === "day" ? { weekday: "long", month: "long", day: "numeric", year: "numeric" }
           : { month: "short", day: "numeric", year: "numeric" }
     });
+    this.renderTimeGrid();
+  },
+
+  scheduleTimeGrid() {
+    clearTimeout(this.timeGridTimer);
+    this.timeGridTimer = setTimeout(() => this.renderTimeGrid(), 50);
+  },
+
+  renderTimeGrid() {
+    if (!this.timeGridHost || !window.OpenSkyTimeGrid) return;
+    const enabled = this.viewIndex === 1 || this.viewIndex === 2;
+    document.body.classList.toggle("os-calendar-time-active", enabled);
+    this.timeGridHost.hidden = !enabled;
+    if (!enabled) return;
+    if (this.followToday) this.viewDate = this.currentDate();
+    const cx3 = MM.getModules().withClass("MMM-CalendarExt3")[0];
+    const firstDay = cx3?.activeConfig?.firstDayOfWeek ?? this.config.firstDayOfWeek;
+    const locale = (typeof config !== "undefined" && config.locale) || "en-US";
+    const dates = window.OpenSkyTimeGrid.days(this.viewDate, this.viewIndex === 1 ? 1 : 7, firstDay);
+    const end = new Date(dates.at(-1)); end.setDate(end.getDate() + 1);
+    this.timeGridHost.dataset.mode = this.viewIndex === 1 ? "day" : "week";
+    this.timeGridHost.dataset.beginOfCalendar = dates[0].getTime();
+    this.timeGridHost.dataset.endOfCalendar = end.getTime() - 1;
+    const title = document.createElement("h1");
+    title.className = "os-tg-title";
+    title.textContent = this.viewIndex === 1
+      ? dates[0].toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric", year: "numeric" })
+      : new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", year: "numeric" }).formatRange(dates[0], dates.at(-1));
+    const scrollTop = this.timeGridHost.querySelector(".os-tg-scroll")?.scrollTop || 0;
+    const scroll = window.OpenSkyTimeGrid.render({
+      dates, eventsForDay: (date) => this.eventsForDay(date), timeGrid: this.config.timeGrid, locale,
+      hour12: !(typeof config !== "undefined" && config.timeFormat === 24),
+      onEvent: (event) => this.sendNotification("CALENDAR_EVENT_CLICKED", event),
+      onDay: (date) => this.sendNotification("CALENDAR_DAY_CLICKED", { date, events: this.eventsForDay(date) })
+    });
+    this.timeGridHost.replaceChildren(title, scroll);
+    scroll.scrollTop = scrollTop;
   },
 
   cycleView() {
@@ -157,7 +205,7 @@ Module.register("MMM-OpenSky-Calendar", {
   normalize(ev) {
     const clean = (v) => (v && v !== "undefined" && v !== "false" ? String(v) : "");
     return { title: String(ev.title || "").trim(), calendarName: ev.calendarName || "", startDate: Number(ev.startDate), endDate: Number(ev.endDate),
-      allDay: ev.fullDayEvent === true || ev.fullDayEvent === "true", location: clean(ev.location), description: clean(ev.description), color: ev.color || "" };
+      allDay: ev.fullDayEvent === true || ev.fullDayEvent === "true", location: clean(ev.location), description: clean(ev.description), color: ev.color || "", colorName: ev.colorName || null };
   },
 
   // Every event (from CX3's pool, i.e. every calendar) that touches the given day

@@ -36,7 +36,7 @@ opensky/
 | MMM-OpenSky-Sidebar | MMM-SidebarNav | page list from settings; sleep/wake via the screen service |
 | MMM-OpenSky-Header | MMM-HeaderBar | family name, clock, weather provider, countdown + sports pills |
 | MMM-OpenSky-Home | MMM-HomeDashboard | week tiles, lists card, photos card (providers), pickup icons |
-| MMM-OpenSky-Calendar / -EventEditor | MMM-CalendarNav / -CalendarHelper / -CalendarEditor | month/day/week/two-week views use MMM-CalendarExt3 (pinned + patch); rotating view button, date navigation, event/day popups |
+| MMM-OpenSky-Calendar / -EventEditor | MMM-CalendarNav / -CalendarHelper / -CalendarEditor | hourly Day/Week renderer; Month/2 Weeks use MMM-CalendarExt3 (pinned + patch); rotating view button, date navigation, event/day popups |
 | MMM-OpenSky-Lists ✅ | MMM-Todoist / MMM-TaskEditor / MMM-TodoistQuickAdd | `lib/lists.js` providers: on-device (default, `config/lists.json`), Todoist (token in secrets.json); add / edit / check-off-with-Undo popups; broadcasts `OPENSKY_LISTS` |
 | MMM-OpenSky-ListsPage ✅ | (Todoist page) | page `lists`: every list side by side; columns drawn by `lib/client` `OpenSkyListColumn` (+ `list-columns.css`), same as Home |
 | MMM-OpenSky-Timer | MMM-Timer | |
@@ -56,9 +56,17 @@ offsets, and sets the range and event capacity for each view.
 Month is the startup default. Today and idle reset keep the view; the selection lasts until restart. Date arithmetic
 uses local calendar days (including daylight-saving transitions), and month navigation clamps to the last valid day.
 
+Day and Week render through `lib/client/calendar-time-grid.js`, using the same normalized/deduplicated CX3 event
+pool as the day popup. The controller hides CX3's grid only in those views and redraws on calendar broadcasts and
+CX3 refreshes, retaining vertical scroll position. The renderer separates all-day events, clips timed events to each
+local day and `calendar.timeGrid` hours (default 5–24), and partitions overlapping cards into lanes. Positions use
+local clock minutes, not elapsed milliseconds since midnight, to avoid shifting appointments on DST days. Cards
+shorter than 20 minutes reserve that much visual space, including collision handling. Events entirely outside the
+visible hours get a shortcut to the full day list. Titles use `textContent`; colors use `OpenSkyEventColors`.
+
 The patch in `patches/MMM-CalendarExt3.patch` adds `daysInView: 1`: upstream's `day` mode normally starts a rolling
 week on the reference date. The patch makes its range, header, cells, event boundaries and grid columns agree on
-one day. Without this option, the upstream rolling-week behavior is unchanged. Re-run `tools/dev-setup.sh` after
+one day (including while hidden behind the hourly view). Without this option, the upstream rolling-week behavior is unchanged. Re-run `tools/dev-setup.sh` after
 changing the patch; installed systems get it through `install.sh`. Grey adjacent-month styling applies only in Month.
 
 ## Google Calendar (lib/google-calendar.js)

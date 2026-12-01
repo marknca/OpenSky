@@ -37,7 +37,8 @@
       { "name": "Family", "type": "local", "color": "blue" }
     ],
     "holidays": "US",
-    "colors": { "calendars": {}, "rules": [] }
+    "colors": { "calendars": {}, "rules": [] },
+    "timeGrid": { "startHour": 5, "endHour": 24 }
   },
 
   "lists": {

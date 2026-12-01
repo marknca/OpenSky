@@ -60,7 +60,11 @@ The real end-to-end test is a fresh SD card.
 ## Coverage notes
 `node tools/test-calendar-views.js` covers view cycling, month-end clamping, year changes and daylight saving.
 `tools/scenarios/calendar-views.js` checks the real day/week/two-week/month grids, date ranges, first day of week,
-navigation, Today/idle reset, the Add Event date, event/day taps, overflow and toolbar layout, with synthetic events.
+navigation, Today/idle reset, the Add Event date, event/day taps, busy days and toolbar layout, with synthetic events.
+`node tools/test-calendar-time-grid.js` covers clock positioning, overlap lanes, short events, configurable hours,
+all-day/overnight events and DST boundaries. `tools/scenarios/calendar-time-grid.js` checks the rendered Day/Week
+hour lines on empty and busy days, event geometry and taps, pinned headings/all-day row, scrolling to midnight,
+refresh scroll retention, outside-hours access, colors/emoji, custom hours and 24-hour labels.
 
 `tools/scenarios/calendar-emoji.js` checks event titles in Home (including Next Week), CalendarExt3, the day list,
 event details and the edit form. It checks the font actually used for glyphs through Chromium's DevTools protocol,
