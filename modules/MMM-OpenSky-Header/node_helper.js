@@ -16,7 +16,7 @@ const { secret } = lib("secrets.js");
 const LEAGUES = {
   nfl: "football/nfl", "college-football": "football/college-football",
   nba: "basketball/nba", wnba: "basketball/wnba", "mens-college-basketball": "basketball/mens-college-basketball",
-  mlb: "baseball/mlb", nhl: "hockey/nhl", mls: "soccer/usa.1", nwsl: "soccer/usa.nwsl", epl: "soccer/eng.1"
+  mlb: "baseball/mlb", nhl: "hockey/nhl", pwhl: "hockey/pwhl", mls: "soccer/usa.1", nwsl: "soccer/usa.nwsl", epl: "soccer/eng.1"
 };
 
 module.exports = NodeHelper.create({

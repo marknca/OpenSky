@@ -104,6 +104,8 @@ const calendarConfig = mod(c, "MMM-OpenSky-Calendar").config;
 ok("19 hourly calendar receives its hours and first day of week", calendarConfig.timeGrid.startHour === 6 && calendarConfig.timeGrid.endHour === 22 && calendarConfig.firstDayOfWeek === 1);
 const defaultCalendar = mod(build({ pages: ["calendar"] }), "MMM-OpenSky-Calendar").config;
 ok("20 calendar without custom hours uses the renderer defaults", Object.keys(defaultCalendar.timeGrid).length === 0 && defaultCalendar.firstDayOfWeek === 0);
+const pwhl = mod(build({ header: { sports: { league: "pwhl", team: "OTT" } } }), "MMM-OpenSky-Header").config.sports;
+ok("21 PWHL and the selected team reach the header", pwhl.league === "pwhl" && pwhl.team === "OTT");
 
 
 fs.rmSync(tmp, { recursive: true, force: true });

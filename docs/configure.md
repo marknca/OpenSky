@@ -124,8 +124,14 @@ pick an icon, optionally lock it with a PIN, then **Restart now**. Edit or remov
   - `occasions`: your own yearly dates. `month` runs 1–12.
   - `birthdaysFromCalendar`: calendar events with "Birthday" or "Bday" in the title count as birthdays.
 - `sports`: on game day, a pill shows your team's game, time and channel, then the live score.
-  - Leagues: `nfl`, `college-football`, `nba`, `wnba`, `mens-college-basketball`, `mlb`, `nhl`, `mls`, `nwsl`, `epl`.
+  - Leagues: `nfl`, `college-football`, `nba`, `wnba`, `mens-college-basketball`, `mlb`, `nhl`, `pwhl`, `mls`, `nwsl`, `epl`.
   - `team` is the short code shown on scoreboards (`NE`, `BOS`, `LAL`…). Leave it `""` for no sports pill.
+  - **PWHL:** phone setup → **Extras → Sports league → PWHL**, then enter a team code and **Save** / **Finish**.
+    For Ottawa Charge, use `OTT` (by hand: `"sports": { "league": "pwhl", "team": "OTT" }` inside `header`).
+    Other [ESPN team codes](https://site.api.espn.com/apis/site/v2/sports/hockey/pwhl/teams): `BOS` Boston,
+    `DET` Detroit, `HAM` Hamilton, `MIN` Minnesota, `MTL` Montréal, `NY` New York, `SJ` San Jose, `SEA` Seattle,
+    `TOR` Toronto, `VAN` Vancouver, `VGS` Vegas. Scores use the same public ESPN feed as the other leagues;
+    the pill appears on game day and needs no API key.
 
 ## Calendars
 OpenSky can show any number of calendars, each with its own color. Some can also be **added to and edited from the screen**.

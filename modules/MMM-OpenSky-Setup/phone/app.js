@@ -540,6 +540,16 @@
   function extrasCard() {
     const pk = S.pickup, hd = S.header, wg = S.wordgame, w = S.weather;
     if (!hd.sports || typeof hd.sports !== "object") hd.sports = { league: "nfl", team: "" };
+    const teamInput = text(hd.sports.team, (v) => { hd.sports.team = v.trim().toUpperCase(); change(); }, { maxlength: "5", autocapitalize: "characters" });
+    const teamField = field("Team code", teamInput, "Game-day pill. Empty = off.");
+    const updateTeamHint = () => {
+      const pwhl = hd.sports.league === "pwhl";
+      teamInput.placeholder = pwhl ? "e.g. OTT" : "e.g. NE";
+      teamField.querySelector(".hint").textContent = pwhl
+        ? "PWHL: OTT (Ottawa), TOR (Toronto), MTL (Montréal). Game-day pill. Empty = off."
+        : "Game-day pill. Empty = off.";
+    };
+    updateTeamHint();
     const days = [["", "No pickup icons"], ["monday", "Monday"], ["tuesday", "Tuesday"], ["wednesday", "Wednesday"], ["thursday", "Thursday"], ["friday", "Friday"]];
     const weatherKey = el("div");
     const drawWeather = (p) => weatherKey.replaceChildren(...(p === "openweathermap" ? [field("OpenWeatherMap API key", secretInput("weather.openweathermap.apiKey", "Paste the key"))] : []));
@@ -553,8 +563,8 @@
         oninput: (e) => { const v = e.target.value.trim(); pending["calendar.sources.Pickup"] = v; pk.url = v ? "secret" : (isSet("calendar.sources.Pickup") ? "secret" : ""); if (!pk.url) delete pk.url; change(); } }),
         "Many cities publish trash & recycling days as a calendar. Its events become the icons. Kept private (it can contain your address)."),
       el("div", { class: "two" },
-        field("Sports league", select([["nfl", "NFL"], ["college-football", "College football"], ["nba", "NBA"], ["wnba", "WNBA"], ["mens-college-basketball", "College basketball"], ["mlb", "MLB"], ["nhl", "NHL"], ["mls", "MLS"], ["nwsl", "NWSL"], ["epl", "Premier League"]], hd.sports.league || "nfl", (v) => { hd.sports.league = v; change(); })),
-        field("Team code", text(hd.sports.team, (v) => { hd.sports.team = v.trim().toUpperCase(); change(); }, { placeholder: "e.g. NE", maxlength: "5", autocapitalize: "characters" }), "Game-day pill. Empty = off.")),
+        field("Sports league", select([["nfl", "NFL"], ["college-football", "College football"], ["nba", "NBA"], ["wnba", "WNBA"], ["mens-college-basketball", "College basketball"], ["mlb", "MLB"], ["nhl", "NHL"], ["pwhl", "PWHL"], ["mls", "MLS"], ["nwsl", "NWSL"], ["epl", "Premier League"]], hd.sports.league || "nfl", (v) => { hd.sports.league = v; updateTeamHint(); change(); })),
+        teamField),
       field("Word game", seg([["nyt", "NYT's daily word"], ["opensky", "OpenSky's words"]], wg.source === "opensky" ? "opensky" : "nyt", (v) => { wg.source = v; change(); })),
       ...musicFields(),
       field("Weather from", seg([["open-meteo", "Open-Meteo (free)"], ["openweathermap", "OpenWeatherMap"]], w.provider || "open-meteo", (v) => { w.provider = v; change(); drawWeather(v); })),

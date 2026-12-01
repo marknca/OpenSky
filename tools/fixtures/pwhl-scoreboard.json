@@ -1,0 +1,15 @@
+{
+  "_note": "Fictional matchup for PWHL score-feed tests, in ESPN scoreboard format.",
+  "events": [{
+    "id": "pwhl-test-game",
+    "date": "2026-12-06T20:00:00Z",
+    "competitions": [{
+      "competitors": [
+        { "homeAway": "home", "team": { "id": "test-mtl", "abbreviation": "MTL", "shortDisplayName": "Victoire" }, "score": "0" },
+        { "homeAway": "away", "team": { "id": "test-ott", "abbreviation": "OTT", "shortDisplayName": "Charge" }, "score": "0" }
+      ],
+      "status": { "type": { "name": "STATUS_SCHEDULED", "state": "pre", "shortDetail": "Scheduled" } },
+      "broadcasts": [{ "names": ["TSN"] }]
+    }]
+  }]
+}

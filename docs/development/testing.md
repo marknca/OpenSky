@@ -58,6 +58,11 @@ compositor with `WAYLAND_DISPLAY=wayland-1 OPENSKY_PORT=8084 OPENSKY_HOME=<scrat
 The real end-to-end test is a fresh SD card.
 
 ## Coverage notes
+`node tools/test-sports.js` covers PWHL score-feed routing, team matching, scheduled/live/final states, off days,
+feed errors and existing NHL routing. `tools/scenarios/pwhl.js` pairs the real phone setup page, selects PWHL in
+Extras, saves/reloads the team code, and checks the header's scheduled/live/final/off-day display using fictional
+scores. `tools/test-config.js` checks the settings reach the Header. The live ESPN endpoint is not required by these tests.
+
 `node tools/test-calendar-views.js` covers view cycling, month-end clamping, year changes and daylight saving.
 `tools/scenarios/calendar-views.js` checks the real day/week/two-week/month grids, date ranges, first day of week,
 navigation, Today/idle reset, the Add Event date, event/day taps, busy days and toolbar layout, with synthetic events.

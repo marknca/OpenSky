@@ -49,6 +49,8 @@ The settings files are found through environment variables set by the services (
   row, overlap lanes, and an outside-hours shortcut. Month/2 Weeks use CalendarExt3; its event pool feeds all views.
   Keep the calendar navigation/layout unit tests and `calendar-views.js` / `calendar-time-grid.js` scenarios in step.
   Re-run `tools/dev-setup.sh` after changing the CalendarExt3 patch.
+- Sports leagues in phone setup → Extras must also be mapped in the Header node helper. PWHL uses ESPN's
+  `hockey/pwhl` scoreboard (`header.sports: { league: "pwhl", team: "OTT" }` for Ottawa); test both settings and the pill.
 - Errors people see are plain and say what to do ("check the app-specific password in secrets.json").
 - Private values never reach a log or the page: node helpers read `secrets.json`; the test harness fails a run if
   any `secrets.json` value appears in MagicMirror's output.
